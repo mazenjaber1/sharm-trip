@@ -1,66 +1,24 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sharm Trip</title>
+<title>Sharm Map</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0f1b2d">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sharm Map"><meta name="theme-color" content="#0f1b2d">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--bg:#0f1b2d;--card:#18283f;--ink:#eef3fa;--mut:#9fb2cc;--acc:#ffb547;--ok:#4cd0a0;--line:#26395a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 70px)}
-header{padding:16px}h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:var(--mut);font-size:14px}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px}.tab{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 12px;font:inherit;font-size:14px;min-width:68px}
-.tab small{display:block;color:var(--mut);font-size:11px}.tab.on{background:var(--acc);color:#1b1200;border-color:var(--acc)}.tab.on small{color:#1b1200}
-main{padding:0 16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
-.card h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}ul{margin:0;padding-left:18px}li{margin:3px 0}.note{border-color:var(--acc)}
-table{width:100%;border-collapse:collapse;font-size:14px}td{padding:6px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;color:var(--mut)}
-.chk{display:flex;gap:10px;align-items:center;padding:6px 0}.chk input{width:22px;height:22px;accent-color:var(--ok)}
-#map{height:calc(100vh - 150px);min-height:340px;border-radius:16px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border:0;color:var(--mut);padding:12px;font:inherit;font-size:13px}nav button.on{color:var(--acc);font-weight:600}
-.hide{display:none}.tag{font-size:12px;color:var(--mut)}
-a.b{display:block;text-align:center;border:1px solid var(--line);color:var(--ink);text-decoration:none;border-radius:12px;padding:10px;margin-top:8px}
+html,body,#map{height:100%;margin:0}body{font:15px -apple-system,system-ui,sans-serif}
+.leg{position:absolute;z-index:1000;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));background:#fffe;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.5}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 </style></head><body>
-<header><h1>🌴 Sharm trip</h1><p>Rixos Sharm El Sheikh Adults Only · 17 to 22 Dec 2026</p></header>
-<section id="plan"><div class="tabs" id="tabs"></div><main id="day"></main>
-<main><div class="card"><h2>Hotel meal times (The Palm)</h2><table>
-<tr><td>Breakfast</td><td>07:00 to 11:00</td></tr><tr><td>Lunch</td><td>12:30 to 14:30</td></tr><tr><td>Dinner</td><td>18:30 to 21:30</td></tr><tr><td>Late dinner</td><td>23:00 to 02:00</td></tr><tr><td>Mangal grab and go</td><td>12:00 to 17:00</td></tr><tr><td>Gozleme and ayran</td><td>11:00 to 17:00</td></tr><tr><td>High tea (White Lounge)</td><td>15:00 to 17:00</td></tr></table>
-<div class="tag">Confirm at reception.</div></div>
-<div class="card"><h2>To confirm</h2><ul><li>Flight times for 17 and 22 Dec</li><li>Late checkout or luggage storage on 22 Dec</li><li>Dolphin show time and booking (usually 15:00, book 24 to 48 h ahead)</li><li>Which Salt and Mangal are at your hotel</li></ul></div></main></section>
-<section id="mapv" class="hide"><main><div id="map"></div><div class="tag" style="margin-top:6px">Green = Adults Only, red = Seagate. Tap a pin for details. Which Salt and Mangal are at your hotel: confirm at reception.</div>
-<a class="b" href="https://mymaps.google.com" target="_blank" rel="noopener">Open full satellite map (My Maps)</a></main></section>
-<nav><button id="n1" class="on">Plan</button><button id="n2">Map</button></nav>
+<div id="map"></div>
+<div class="leg"><i style="background:#1fae7c"></i>Adults Only<br><i style="background:#e5484d"></i>Seagate</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const days=[
-{n:"Day 1",d:"Thu 17 Dec",t:"Arrive around 19:00 (to confirm). Check-in from 14:00",m:[],a:[],e:["Buffet dinner at The Palm (18:30 to 21:30)","Ask about dolphin","Night: hotel"],note:"At 00:00 book Friday's à la carte"},
-{n:"Day 2",d:"Fri 18 Dec",m:["9 to 11 snorkeling"],a:["11 to 12:30 free","Shower and prayer","2:30 go to dolphin"],e:["À la carte 1","Or hotel, decide Thursday"],note:"At 00:00 book Saturday's à la carte"},
-{n:"Day 3",d:"Sat 19 Dec",m:["Aqua park"],a:["Shower then go desert"],e:["À la carte 2","Or buffet"],note:"At 00:00 book Sunday's"},
-{n:"Day 4",d:"Sun 20 Dec",m:["Yacht, maybe all day"],a:["Sharm outside hotel"],e:["À la carte 3"],note:"At 00:00 book Monday's"},
-{n:"Day 5",d:"Mon 21 Dec",m:["Waterpark"],a:["Hotel"],e:["À la carte 4"],note:""},
-{n:"Day 6",d:"Tue 22 Dec",t:"Depart (flight time to confirm). Checkout 12:00",m:["Breakfast 07:00 to 11:00"],a:["Luggage after checkout?"],e:[],note:"Ask about late checkout or luggage storage"}];
-const picks=["Mangal (mashewe)","Brazilian (La Churrascaria)","Salt","4th pick: to choose"];
-const $=i=>document.getElementById(i);let cur=0;
-try{cur=+localStorage.getItem("d")||0}catch(e){}
-const li=a=>a.length?"<ul>"+a.map(x=>"<li>"+x+"</li>").join("")+"</ul>":"<div class=tag>Nothing planned</div>";
-const chk=()=>{try{return JSON.parse(localStorage.getItem("c")||"{}")}catch(e){return{}}};
-function draw(){$("tabs").innerHTML=days.map((x,i)=>`<button class="tab ${i==cur?"on":""}" data-i="${i}">${x.n}<small>${x.d.slice(4)}</small></button>`).join("");
-const x=days[cur],c=chk();let h=`<div class=card><h2>${x.d}</h2>${x.t||""}</div><div class=card><h2>Morning</h2>${li(x.m)}</div><div class=card><h2>Afternoon</h2>${li(x.a)}</div><div class=card><h2>Evening and dinner</h2>${li(x.e)}</div>`;
-if(x.note)h+=`<div class="card note"><h2>Note</h2>${x.note}</div>`;
-if(cur==0)h+=`<div class=card><h2>À la carte picks (tick when booked)</h2>${picks.map((p,i)=>`<label class=chk><input type=checkbox data-k=${i} ${c[i]?"checked":""}>${p}</label>`).join("")}</div>`;
-$("day").innerHTML=h}
-$("tabs").onclick=e=>{const b=e.target.closest(".tab");if(!b)return;cur=+b.dataset.i;try{localStorage.setItem("d",cur)}catch(_){}draw()};
-$("day").onchange=e=>{if(e.target.dataset.k===undefined)return;const c=chk();c[e.target.dataset.k]=e.target.checked;try{localStorage.setItem("c",JSON.stringify(c))}catch(_){}};
-draw();
-let map;
-function show(v){$("plan").classList.toggle("hide",v);$("mapv").classList.toggle("hide",!v);$("n1").classList.toggle("on",!v);$("n2").classList.toggle("on",v);
- if(v&&!map&&window.L){map=L.map("map");
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
-  const P=[["Rixos Adults Only (your hotel)", 28.03007, 34.43633, "#4cd0a0"], ["Lalezar", 28.02963, 34.43804, "#4cd0a0"], ["The Palm (buffet)", 28.02963, 34.43804, "#4cd0a0"], ["Entertainment Centre", 28.02921, 34.43881, "#4cd0a0"], ["Zodiac Restaurant", 28.02847, 34.44071, "#4cd0a0"], ["La Churrascaria (Brazilian)", 28.02837, 34.44066, "#4cd0a0"], ["Gusto (Italian)", 28.02837, 34.44062, "#4cd0a0"], ["Taj Mahal", 28.02841, 34.44046, "#4cd0a0"], ["Sakura Sushi", 28.02847, 34.4408, "#4cd0a0"], ["Rixos Beach Bar", 28.02887, 34.44189, "#4cd0a0"], ["Anjana (spa)", 28.03005, 34.43579, "#4cd0a0"], ["Rixos Premium Seagate", 28.03818, 34.43131, "#e5484d"], ["Salt (Seagate)", 28.03802, 34.43126, "#e5484d"], ["Salt (unofficial page)", 28.03796, 34.43652, "#e5484d"], ["The Mangal", 28.03748, 34.43715, "#e5484d"], ["People's à la carte", 28.03738, 34.43675, "#e5484d"], ["Turquoise (Seagate buffet)", 28.03714, 34.43457, "#e5484d"], ["Xlounge", 28.03778, 34.43702, "#e5484d"]];
-  map.fitBounds(P.map(p=>[p[1],p[2]]),{padding:[20,20]});
-  P.forEach(p=>L.circleMarker([p[1],p[2]],{radius:9,color:"#fff",weight:2,fillColor:p[3],fillOpacity:1}).addTo(map).bindPopup(`<b>${p[0]}</b><br><a href="https://www.google.com/maps/search/?api=1&query=${p[1]},${p[2]}" target=_blank>Open in Google Maps</a>`));
-  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(g=>L.circleMarker([g.coords.latitude,g.coords.longitude],{radius:7,color:"#fff",fillColor:"#2a6fb5",fillOpacity:1}).addTo(map).bindPopup("You are here"),()=>{});}
- if(map)setTimeout(()=>map.invalidateSize(),50)}
-$("n1").onclick=()=>show(false);$("n2").onclick=()=>show(true);
+const P=[["Rixos Adults Only (your hotel)",28.03007,34.43633,"#1fae7c"],["Lalezar",28.02963,34.43804,"#1fae7c"],["The Palm (buffet)",28.02963,34.43804,"#1fae7c"],["Entertainment Centre",28.02921,34.43881,"#1fae7c"],["Zodiac Restaurant",28.02847,34.44071,"#1fae7c"],["La Churrascaria (Brazilian)",28.02837,34.44066,"#1fae7c"],["Gusto (Italian)",28.02837,34.44062,"#1fae7c"],["Taj Mahal",28.02841,34.44046,"#1fae7c"],["Sakura Sushi",28.02847,34.4408,"#1fae7c"],["Rixos Beach Bar",28.02887,34.44189,"#1fae7c"],["Anjana (spa)",28.03005,34.43579,"#1fae7c"],["Rixos Premium Seagate",28.03818,34.43131,"#e5484d"],["Salt (Seagate)",28.03802,34.43126,"#e5484d"],["Salt (unofficial page)",28.03796,34.43652,"#e5484d"],["The Mangal",28.03748,34.43715,"#e5484d"],["People's à la carte",28.03738,34.43675,"#e5484d"],["Turquoise (Seagate buffet)",28.03714,34.43457,"#e5484d"],["Xlounge",28.03778,34.43702,"#e5484d"]];
+const map=L.map("map");
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(map);
+map.fitBounds(P.map(p=>[p[1],p[2]]),{padding:[20,20]});
+P.forEach(p=>{const m=L.circleMarker([p[1],p[2]],{radius:9,color:"#fff",weight:2,fillColor:p[3],fillOpacity:1}).addTo(map).bindPopup("<b>"+p[0]+'</b><br><a href="https://www.google.com/maps/search/?api=1&query='+p[1]+","+p[2]+'" target=_blank>Open in Google Maps</a>');m.bindTooltip(p[0],{direction:"top",offset:[0,-8]})});
+if(navigator.geolocation)navigator.geolocation.watchPosition(g=>{if(window.me)map.removeLayer(window.me);window.me=L.circleMarker([g.coords.latitude,g.coords.longitude],{radius:7,color:"#fff",fillColor:"#2a6fb5",fillOpacity:1}).addTo(map).bindPopup("You are here")},()=>{});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
